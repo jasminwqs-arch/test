@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设计服务流程 · 服务菜单</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f5f0e6; --card:#fffdf8; --ink:#2c2820; --soft:#5b554a; --faint:#928a78;
+    --line:#e2d8c6; --line2:#ece2cf;
+    --clay:#b06a3a; --clay-deep:#8f5430; --blue:#3a5a76; --sage:#7e8a6b; --birch:#c7a06a;
+    --shadow:0 1px 2px rgba(44,40,32,.04),0 16px 46px -22px rgba(44,40,32,.28);
+    --shadow-hi:0 6px 16px -6px rgba(44,40,32,.12),0 24px 60px -26px rgba(44,40,32,.34);
+    --serif:"Fraunces",Georgia,"Songti SC","STSong",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Helvetica Neue",sans-serif;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased;padding:30px 16px;
+    background-image:radial-gradient(circle at 15% 8%,rgba(176,106,58,.05),transparent 40%),radial-gradient(circle at 90% 82%,rgba(58,90,118,.045),transparent 42%)}
+  .sheet{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+
+  /* ---- header ---- */
+  .head{text-align:center;padding:42px 32px 28px;border-bottom:1px solid var(--line2)}
+  .head .kick{font-family:var(--serif);font-style:italic;letter-spacing:.22em;color:var(--clay);font-size:13px;text-transform:uppercase}
+  .head h1{font-family:var(--sans);font-weight:300;font-size:30px;letter-spacing:.14em;margin:12px 0 4px}
+  .head h1 b{font-weight:500}
+  .head .en{font-family:var(--serif);font-style:italic;font-size:14px;letter-spacing:.14em;color:var(--soft)}
+  .head .deco{width:46px;height:1px;background:var(--clay);margin:18px auto 16px}
+  .controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+  .hint{font-size:12.5px;color:var(--faint);letter-spacing:.04em}
+  .hint .tap{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--clay);margin-right:6px;vertical-align:middle;animation:pulse 2.4s var(--ease) infinite}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.5);opacity:1}}
+  .toggle-all{font-family:var(--sans);font-size:12.5px;color:var(--clay-deep);background:#faf2e8;border:1px solid #e9cfae;
+    border-radius:30px;padding:5px 14px;cursor:pointer;transition:all .25s var(--ease)}
+  .toggle-all:hover{background:#f6e7d6;transform:translateY(-1px)}
+
+  /* ---- timeline ---- */
+  .timeline{position:relative;padding:34px 34px 14px}
+  .tl-line,.tl-progress{position:absolute;left:60px;top:56px;bottom:56px;width:2px;border-radius:2px;z-index:0}
+  .tl-line{background:linear-gradient(180deg,#e7dbc4,#efe7d6)}
+  .tl-progress{background:linear-gradient(180deg,var(--clay),var(--birch));transform:scaleY(0);transform-origin:top center;will-change:transform}
+
+  .step{display:flex;gap:22px;align-items:flex-start;position:relative;padding-bottom:24px;z-index:1}
+  .step:last-child{padding-bottom:6px}
+  .rail{flex:0 0 52px;display:flex;justify-content:center}
+  .num{width:52px;height:52px;border-radius:50%;background:var(--card);border:1.5px solid var(--birch);
+    display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:21px;color:var(--clay-deep);
+    box-shadow:0 0 0 5px var(--card);position:relative;transition:background .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease),transform .4s var(--ease)}
+  .step.pay .num{border-color:var(--clay)}
+  .num .yen{position:absolute;right:-5px;top:-5px;width:21px;height:21px;border-radius:50%;background:var(--clay);color:#fff;
+    font-family:var(--sans);font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(140,80,40,.4);transition:transform .4s var(--ease)}
+  .step.open .num{background:var(--clay);border-color:var(--clay);color:#fff;transform:scale(1.06)}
+  .step.open .num .yen{background:#fff;color:var(--clay);transform:scale(1.05)}
+
+  .body{flex:1;min-width:0}
+  .bar-head{display:flex;gap:14px;align-items:flex-start;cursor:pointer;border-radius:13px;padding:9px 12px 9px 13px;margin:-7px -8px 0;
+    transition:background .28s var(--ease),box-shadow .28s var(--ease),transform .28s var(--ease);outline:none}
+  .bar-head:hover{background:#fbf6ec;transform:translateY(-1px);box-shadow:var(--shadow-hi)}
+  .bar-head:focus-visible{box-shadow:0 0 0 2px #e9cfae}
+  .htext{flex:1;min-width:0}
+  .bar-head h3{font-weight:600;font-size:17.5px;letter-spacing:.03em;color:var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .bar-head .desc{font-size:14.5px;color:var(--soft);margin-top:4px}
+  .chev{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);color:var(--faint);
+    display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px;transition:transform .45s var(--ease),color .25s,border-color .25s,background .25s}
+  .bar-head:hover .chev{color:var(--clay);border-color:#e0c39e}
+  .step.open .chev{transform:rotate(180deg);background:#faf2e8;border-color:#e0c39e;color:var(--clay-deep)}
+
+  .tag{font-size:11.5px;font-weight:600;letter-spacing:.04em;border-radius:30px;padding:2px 11px;white-space:nowrap}
+  .tag.pay{background:#f6e7d6;color:var(--clay-deep);border:1px solid #e9cfae}
+  .tag.free{background:#eef3ea;color:var(--sage);border:1px solid #d6e0cb}
+
+  /* expandable panel */
+  .panel{max-height:0;overflow:hidden;transition:max-height .5s var(--ease),opacity .4s var(--ease);opacity:.4}
+  .step.open .panel{opacity:1}
+  .panel-inner{padding:12px 13px 6px;margin-top:6px}
+  .prow{display:flex;gap:14px;padding:8px 0;border-top:1px solid var(--line2);font-size:13.6px}
+  .prow:first-child{border-top:none}
+  .plabel{flex:0 0 72px;font-family:var(--serif);font-style:italic;color:var(--clay);font-size:13px;letter-spacing:.04em}
+  .pval{flex:1;color:var(--soft)}
+  .pval b{color:var(--ink);font-weight:600}
+  .pval.tip{color:#4a6342}
+
+  /* ---- payment summary ---- */
+  .pay-summary{margin:8px 34px 0;background:#faf4ea;border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .pay-summary .t{font-family:var(--serif);font-style:italic;color:var(--clay);font-size:14px;letter-spacing:.08em;margin-bottom:4px}
+  .pay-summary .ratio{font-weight:600;font-size:17px;letter-spacing:.05em;margin-bottom:14px}
+  .pay-summary .ratio b{font-family:var(--serif);color:var(--clay-deep);font-size:20px}
+  .bars{display:flex;gap:6px;margin-bottom:16px}
+  .bar{height:8px;border-radius:6px;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
+  .bar.b5{flex:5;background:var(--clay)} .bar.b4{flex:4;background:var(--birch)} .bar.b1{flex:1;background:var(--sage)}
+  .pay-summary.in .bar{transform:scaleX(1)}
+  .pay-summary.in .bar.b4{transition-delay:.12s} .pay-summary.in .bar.b1{transition-delay:.24s}
+  .plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .pitem{display:flex;gap:11px;align-items:baseline}
+  .pitem .pct{font-family:var(--serif);font-size:22px;color:var(--clay-deep);flex:none;width:54px}
+  .pitem .pl .l1{font-weight:600;font-size:14px} .pitem .pl .l2{font-size:12.5px;color:var(--faint)}
+
+  /* ---- footer ---- */
+  .foot{padding:20px 34px 30px;text-align:center}
+  .foot .deposit{display:inline-block;font-size:13px;color:var(--sage);background:#f1f5ed;border:1px dashed #cdddc4;border-radius:30px;padding:7px 18px}
+  .foot .deposit b{color:#3f5a37}
+  .foot .sig{font-family:var(--serif);font-style:italic;color:var(--faint);font-size:13px;letter-spacing:.06em;margin-top:16px}
+
+  /* ---- reveal ---- */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:560px){
+    body{padding:14px 8px}
+    .timeline{padding:26px 18px 10px}
+    .tl-line,.tl-progress{left:37px;top:42px;bottom:42px}
+    .step{gap:15px}
+    .rail{flex:0 0 38px} .num{width:38px;height:38px;font-size:16px}
+    .head h1{font-size:24px;letter-spacing:.08em}
+    .pay-summary,.foot{margin-left:16px;margin-right:16px;padding-left:18px;padding-right:18px}
+    .bar-head h3{font-size:16px}
+  }
+  @media print{
+    body{background:#fff;padding:0}.sheet{box-shadow:none;border:none}
+    .reveal{opacity:1;transform:none}.panel{max-height:none!important;opacity:1}.chev,.toggle-all,.hint{display:none}
+    .tl-progress{transform:scaleY(1)}.bar{transform:scaleX(1)}
+    .note,.tag,.pay-summary,.foot .deposit{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+  <div class="sheet">
+
+    <div class="head">
+      <div class="kick reveal">Design Service</div>
+      <h1 class="reveal">设计<b>服务流程</b></h1>
+      <div class="en reveal">From Consultation to Delivery</div>
+      <div class="deco reveal"></div>
+      <div class="controls reveal">
+        <span class="hint"><span class="tap"></span>轻触每一步，查看本阶段交付与说明</span>
+        <button class="toggle-all" id="toggleAll">展开全部</button>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <span class="tl-line"></span>
+      <span class="tl-progress" id="tlProgress"></span>
+
+      <div class="step reveal">
+        <div class="rail"><div class="num">01</div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>预约沟通</h3>
+              <div class="desc">初步沟通需求、风格与预算，确认合作意向。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">需求与预算清单、初步风格方向</span></div>
+            <div class="prow"><span class="plabel">建议周期</span><span class="pval">约 30–60 分钟（线上 / 到店）</span></div>
+            <div class="prow"><span class="plabel">小贴士</span><span class="pval tip">提前准备喜欢的参考图，沟通更高效</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="step pay reveal">
+        <div class="rail"><div class="num">02<span class="yen">¥</span></div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>交意向金 · 上门量房 <span class="tag pay">意向金 · 可退</span></h3>
+              <div class="desc">支付可退意向金后，安排设计师上门精准量房。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">精准房屋尺寸数据、现场照片记录</span></div>
+            <div class="prow"><span class="plabel">建议周期</span><span class="pval">量房约 1–2 小时</span></div>
+            <div class="prow"><span class="plabel">小贴士</span><span class="pval tip"><b>意向金可退</b>；量房当天可同步沟通初步想法</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="rail"><div class="num">03</div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>出具平面方案 · 沟通</h3>
+              <div class="desc">出具平面布局方案并与您逐项沟通。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">平面布局方案、动线与功能分区说明</span></div>
+            <div class="prow"><span class="plabel">调整规则</span><span class="pval">需调整则调整，无需则向下推进</span></div>
+            <div class="prow"><span class="plabel">退款保障</span><span class="pval tip">调整后仍不满意，<b>意向金全额退回</b>，零风险</span></div>
+            <div class="prow"><span class="plabel">建议周期</span><span class="pval">约 3–5 个工作日</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="step pay reveal">
+        <div class="rail"><div class="num">04<span class="yen">¥</span></div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>签订设计合同 <span class="tag pay">设计费一期 · 50%</span></h3>
+              <div class="desc">双方确认后签订设计合同，正式启动深化设计。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">设计合同、深化设计排期</span></div>
+            <div class="prow"><span class="plabel">付款</span><span class="pval"><b>设计费一期款（50%）</b> · 付款比例 5 : 4 : 1</span></div>
+            <div class="prow"><span class="plabel">小贴士</span><span class="pval tip">签约即锁定设计师档期，正式进入深化</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="step reveal">
+        <div class="rail"><div class="num">05</div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>立面 · SU 深化设计 <span class="tag free">调整免费</span></h3>
+              <div class="desc">基于平面方案，输出立面与 SU（SketchUp）三维深化设计。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">立面图、SU（SketchUp）三维空间模型</span></div>
+            <div class="prow"><span class="plabel">调整规则</span><span class="pval">需调整则调整，无需则向下推进；<b>此阶段调整不收费</b></span></div>
+            <div class="prow"><span class="plabel">建议周期</span><span class="pval">约 5–7 个工作日</span></div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="step pay reveal">
+        <div class="rail"><div class="num">06<span class="yen">¥</span></div></div>
+        <div class="body">
+          <div class="bar-head" role="button" tabindex="0" aria-expanded="false">
+            <div class="htext">
+              <h3>效果图 · 施工图 · 报价 · 主材清单 <span class="tag pay">设计费二期 · 40%</span></h3>
+              <div class="desc">交付效果图、施工图、施工数量报价、主材数量清单，全套落地资料。</div>
+            </div>
+            <span class="chev">⌄</span>
+          </div>
+          <div class="panel"><div class="panel-inner">
+            <div class="prow"><span class="plabel">本阶段交付</span><span class="pval">效果图、施工图、施工数量报价、主材数量清单</span></div>
+            <div class="prow"><span class="plabel">调整规则</span><span class="pval">效果图含 <b>两次免费小调</b>；施工图 <b>调整不限次数</b></span></div>
+            <div class="prow"><span class="plabel">付款</span><span class="pval">以上资料 <b>交付前</b> 收取设计费二期款（40%）</span></div>
+          </div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="pay-summary reveal">
+      <div class="t">设计费付款节点</div>
+      <div class="ratio">付款比例 <b>5 : 4 : 1</b></div>
+      <div class="bars"><div class="bar b5"></div><div class="bar b4"></div><div class="bar b1"></div></div>
+      <div class="plist">
+        <div class="pitem"><span class="pct" data-to="50">50%</span><div class="pl"><div class="l1">一期款</div><div class="l2">签订设计合同时</div></div></div>
+        <div class="pitem"><span class="pct" data-to="40">40%</span><div class="pl"><div class="l1">二期款</div><div class="l2">全套资料交付前</div></div></div>
+        <div class="pitem"><span class="pct" data-to="10">10%</span><div class="pl"><div class="l1">尾款</div><div class="l2">资料交付 · 结清</div></div></div>
+      </div>
+    </div>
+
+    <div class="foot reveal">
+      <span class="deposit">意向金可退 · <b>平面方案调整后仍不满意，全额退回</b></span>
+      <div class="sig">Interior Design · Service Menu</div>
+    </div>
+
+  </div>
+
+<script>
+(function(){
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+
+  function setOpen(step, open){
+    var panel = step.querySelector('.panel');
+    var head = step.querySelector('.bar-head');
+    if(!panel) return;
+    if(open){
+      step.classList.add('open');
+      if(head) head.setAttribute('aria-expanded','true');
+      panel.style.maxHeight = panel.scrollHeight + 'px';
+    } else {
+      step.classList.remove('open');
+      if(head) head.setAttribute('aria-expanded','false');
+      panel.style.maxHeight = '0px';
+    }
+  }
+
+  steps.forEach(function(step){
+    var head = step.querySelector('.bar-head');
+    if(!head) return;
+    head.addEventListener('click', function(){ setOpen(step, !step.classList.contains('open')); });
+    head.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar'){ e.preventDefault(); setOpen(step, !step.classList.contains('open')); }
+    });
+  });
+
+  // expand / collapse all
+  var allOpen = false;
+  var toggle = document.getElementById('toggleAll');
+  if(toggle){
+    toggle.addEventListener('click', function(){
+      allOpen = !allOpen;
+      steps.forEach(function(s){ setOpen(s, allOpen); });
+      toggle.textContent = allOpen ? '收起全部' : '展开全部';
+    });
+  }
+
+  // recompute open heights on resize
+  var rt;
+  window.addEventListener('resize', function(){
+    clearTimeout(rt);
+    rt = setTimeout(function(){
+      steps.forEach(function(s){
+        if(s.classList.contains('open')){
+          var p = s.querySelector('.panel');
+          if(p) p.style.maxHeight = p.scrollHeight + 'px';
+        }
+      });
+    }, 120);
+  });
+
+  // counting numbers for payment summary
+  function animateCounts(){
+    document.querySelectorAll('.pct[data-to]').forEach(function(el){
+      var to = parseInt(el.getAttribute('data-to'), 10), start = performance.now(), dur = 950;
+      function tick(now){
+        var t = Math.min((now - start) / dur, 1), e = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(e * to) + '%';
+        if(t < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // reveal on scroll
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add('in');
+          if(en.target.classList.contains('pay-summary')) animateCounts();
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.16, rootMargin: '0px 0px -40px 0px' });
+    var revs = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    revs.forEach(function(el, i){
+      el.style.transitionDelay = (Math.min(i % 7, 6) * 0.06) + 's';
+      io.observe(el);
+    });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+    animateCounts();
+  }
+
+  // timeline progress fill on scroll
+  var tl = document.querySelector('.timeline');
+  var pline = document.getElementById('tlProgress');
+  var ticking = false;
+  function updateProgress(){
+    if(!tl || !pline){ ticking = false; return; }
+    var r = tl.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var total = r.height;
+    var passed = Math.min(Math.max(vh * 0.5 - r.top, 0), total);
+    var p = total > 0 ? passed / total : 0;
+    pline.style.transform = 'scaleY(' + p.toFixed(4) + ')';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ requestAnimationFrame(updateProgress); ticking = true; }
+  }, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+})();
+</script>
+</body>
+</html>
